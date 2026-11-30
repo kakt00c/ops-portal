@@ -14,7 +14,7 @@ class IssuesController < ApplicationController
   before_action :check_show_permissions, only: :show
   before_action :check_edit_permissions, only: %i[ edit update ]
 
-  helper_method :listed_locality, :locality_selection
+  helper_method :listed_locality, :listed_locality_issue_counts, :locality_selection
 
   def relevant
     path = if current_user.responsible_subject
@@ -216,6 +216,14 @@ class IssuesController < ApplicationController
 
   def listed_locality
     locality_selection.single_locality
+  end
+
+  # All searchable issues of the listed locality, whatever the other filters.
+  def listed_locality_issue_counts
+    column = listed_locality.is_a?(MunicipalityDistrict) ? :municipality_district_id : :municipality_id
+    scope = Issue.searchable.where(column => listed_locality.id)
+
+    { total: scope.count, resolved: scope.where(state: Issues::State.where(key: "resolved")).count }
   end
 
   def locality_selection

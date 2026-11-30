@@ -48,7 +48,7 @@ module IssuesHelper
 
   # Other filters, sort and tabs collapse into the list; only localities and page stay.
   def issues_canonical_url(selection, page:)
-    issues_url(lokalita: selection.values.sort.presence, page: (page if page.to_i > 1))
+    issues_url(lokalita: selection.values.presence, page: (page if page.to_i > 1))
   end
 
   # "Bratislava" or "Petržalka – Bratislava".
@@ -60,17 +60,19 @@ module IssuesHelper
   end
 
   def issues_list_title(locality)
-    case locality
-    when nil then "Nahlásené dopyty"
-    when MunicipalityDistrict then "Podnety v lokalite #{locality_name(locality)}"
-    else "Podnety v obci #{locality.name}"
-    end
+    locality ? "Podnety v lokalite #{locality_name(locality)}" : "Nahlásené dopyty"
   end
 
-  def issues_list_description(locality)
-    where = locality.is_a?(MunicipalityDistrict) ? "v lokalite #{locality_name(locality)}" : "v obci #{locality.name}"
+  def issues_list_description(locality, total:, resolved:)
+    where = "V lokalite #{locality_name(locality)}"
 
-    "Nahlásené podnety #{where} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu."
+    if total.zero?
+      t("issues/list.description.none", where:)
+    elsif resolved.zero?
+      t("issues/list.description.reported", where:, count: total, number: number_with_delimiter(total))
+    else
+      t("issues/list.description.resolved", where:, count: total, number: number_with_delimiter(total), resolved: number_with_delimiter(resolved))
+    end
   end
 
   # strip_tags returns escaped text; unescape it so it isn't escaped twice.

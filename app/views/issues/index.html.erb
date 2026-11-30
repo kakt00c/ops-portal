@@ -1,6 +1,6 @@
 <% content_for :title, issues_list_title(listed_locality) %>
 <% if listed_locality %>
-  <% content_for :description, issues_list_description(listed_locality) %>
+  <% content_for :description, issues_list_description(listed_locality, **listed_locality_issue_counts) %>
 <% end %>
 <% content_for :canonical_url, issues_canonical_url(locality_selection, page: (@search_results.hits.current_page if @tab == "list")) %>
 <% unless issues_list_indexable?(locality_selection) %>

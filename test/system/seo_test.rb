@@ -35,7 +35,8 @@ class SeoTest < ApplicationSystemTestCase
     municipality = issues(:two).municipality
     visit issues_path(lokalita: [ municipality.name ], kategoria: "Cesty", tab: "map")
 
-    assert_equal "Podnety v obci #{municipality.name} | Odkaz pre starostu", page.title
+    assert_equal "Podnety v lokalite #{municipality.name} | Odkaz pre starostu", page.title
+    assert_match(/\AV lokalite #{municipality.name} ľudia nahlásili \d+ podnet/, description)
     assert_selector "h1", text: "Nahlásené dopyty – #{municipality.name}"
     assert_equal issues_url(lokalita: [ municipality.name ]), canonical_url
   end
@@ -49,12 +50,26 @@ class SeoTest < ApplicationSystemTestCase
     assert_equal issues_url(lokalita: [ "Bratislava-Petržalka" ]), canonical_url
   end
 
+  test "district issue list description counts its issues" do
+    visit issues_path(lokalita: [ "Bratislava-Petržalka" ])
+    assert_equal "V lokalite Petržalka – Bratislava zatiaľ nikto nenahlásil podnet. Nahláste prvý a sledujte, ako ho samospráva rieši.", description
+
+    issue = issues(:two)
+    issue.update_columns(municipality_district_id: municipality_districts(:Petržalka).id)
+    visit issues_path(lokalita: [ "Bratislava-Petržalka" ])
+    assert_equal "V lokalite Petržalka – Bratislava ľudia nahlásili 1 podnet. Pozrite si ho na mape a nahláste aj vlastný.", description
+
+    issue.update_columns(state_id: issues_states(:resolved).id)
+    visit issues_path(lokalita: [ "Bratislava-Petržalka" ])
+    assert_equal "V lokalite Petržalka – Bratislava ľudia nahlásili 1 podnet a samospráva ho vyriešila. Pozrite si ho na mape a nahláste aj vlastný.", description
+  end
+
   test "issue list for several localities is not indexed and canonical to itself" do
     visit issues_path(lokalita: [ "Trnava", "Nitra" ], kategoria: "Cesty", page: 2, tab: "list")
 
     assert_equal "Nahlásené dopyty | Odkaz pre starostu", page.title
     assert_selector "meta[name=robots][content='noindex, follow']", visible: :all
-    assert_equal issues_url(lokalita: [ "Nitra", "Trnava" ], page: 2), canonical_url
+    assert_equal issues_url(lokalita: [ "Trnava", "Nitra" ], page: 2), canonical_url
   end
 
   test "issue list for an unknown locality is not indexed" do
@@ -97,5 +112,9 @@ class SeoTest < ApplicationSystemTestCase
 
   def canonical_url
     find("link[rel=canonical]", visible: :all)[:href]
+  end
+
+  def description
+    find("meta[name=description]", visible: :all)[:content]
   end
 end

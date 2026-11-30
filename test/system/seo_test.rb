@@ -40,6 +40,15 @@ class SeoTest < ApplicationSystemTestCase
     assert_equal issues_url(lokalita: [ municipality.name ]), canonical_url
   end
 
+  test "district issue list names the district with its municipality" do
+    district = municipality_districts(:Petržalka)
+    visit issues_path(lokalita: [ "Bratislava-Petržalka" ], sort: "newest")
+
+    assert_equal "Podnety v lokalite Petržalka – #{district.municipality.name} | Odkaz pre starostu", page.title
+    assert_selector "h1", text: "Nahlásené dopyty – Petržalka – #{district.municipality.name}"
+    assert_equal issues_url(lokalita: [ "Bratislava-Petržalka" ]), canonical_url
+  end
+
   test "first page of the issue list has no page in its canonical" do
     visit issues_path(page: 1, sort: "newest")
 

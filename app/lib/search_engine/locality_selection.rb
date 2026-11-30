@@ -34,10 +34,12 @@ module SearchEngine
       @municipalities ||= Municipality.active.where(name: @values).to_a
     end
 
-    # The municipality when the selection is exactly one municipality; nil for
-    # a district, several localities or none.
-    def single_municipality
-      municipalities.first if @values.one?
+    # The Municipality or MunicipalityDistrict when the selection is exactly one
+    # locality; nil for several localities, none or an unknown value.
+    def single_locality
+      return unless @values.one?
+
+      municipalities.first || districts.first
     end
 
     def districts

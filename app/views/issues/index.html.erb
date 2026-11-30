@@ -1,13 +1,11 @@
-<% if listed_municipality %>
-  <% content_for :title, "Podnety v obci #{listed_municipality.name}" %>
-  <% content_for :description, "Nahlásené podnety obyvateľov obce #{listed_municipality.name} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu." %>
-<% else %>
-  <% content_for :title, "Nahlásené dopyty" %>
+<% content_for :title, issues_list_title(listed_locality) %>
+<% if listed_locality %>
+  <% content_for :description, issues_list_description(listed_locality) %>
 <% end %>
-<% content_for :canonical_url, issues_canonical_url(municipality: listed_municipality, page: (@search_results.hits.current_page if @tab == "list")) %>
+<% content_for :canonical_url, issues_canonical_url(locality: listed_locality, page: (@search_results.hits.current_page if @tab == "list")) %>
 
 <section class="podnety">
-  <h1>Nahlásené dopyty<%= " – #{listed_municipality.name}" if listed_municipality %></h1>
+  <h1>Nahlásené dopyty<%= " – #{locality_name(listed_locality)}" if listed_locality %></h1>
 
   <div class="podnety-general-con" data-controller="toggle">
     <div class="podnety-filter-con" data-toggle-target="toggleable" data-action="click->toggle#hide:self">

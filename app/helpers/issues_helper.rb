@@ -41,11 +41,33 @@ module IssuesHelper
     [ issue.address_street.presence, issue.municipality_district&.name, issue.municipality&.name ].compact.join(", ")
   end
 
-  # One indexable list per municipality (or the whole list): other filters,
-  # the sort and the map/stats tabs collapse into it. Each page of the list
-  # keeps its own canonical URL, as Google advises for pagination.
-  def issues_canonical_url(municipality:, page:)
-    issues_url(lokalita: ([ municipality.name ] if municipality), page: (page if page.to_i > 1))
+  # One indexable list per municipality or district (or the whole list): other
+  # filters, the sort and the map/stats tabs collapse into it. Each page of the
+  # list keeps its own canonical URL, as Google advises for pagination.
+  def issues_canonical_url(locality:, page:)
+    issues_url(lokalita: ([ SearchEngine::LocalitySelection.param(locality) ] if locality), page: (page if page.to_i > 1))
+  end
+
+  # "Bratislava", or a district with its municipality: "Petržalka – Bratislava".
+  def locality_name(locality)
+    case locality
+    when MunicipalityDistrict then "#{locality.name} – #{locality.municipality.name}"
+    else locality.name
+    end
+  end
+
+  def issues_list_title(locality)
+    case locality
+    when nil then "Nahlásené dopyty"
+    when MunicipalityDistrict then "Podnety v lokalite #{locality_name(locality)}"
+    else "Podnety v obci #{locality.name}"
+    end
+  end
+
+  def issues_list_description(locality)
+    where = locality.is_a?(MunicipalityDistrict) ? "z lokality #{locality_name(locality)}" : "obyvateľov obce #{locality.name}"
+
+    "Nahlásené podnety #{where} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu."
   end
 
   # Plain text for <meta name="description">. strip_tags returns escaped

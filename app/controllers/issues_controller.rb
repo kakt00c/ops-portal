@@ -14,7 +14,7 @@ class IssuesController < ApplicationController
   before_action :check_show_permissions, only: :show
   before_action :check_edit_permissions, only: %i[ edit update ]
 
-  helper_method :listed_municipality
+  helper_method :listed_locality
 
   def relevant
     path = if current_user.responsible_subject
@@ -214,10 +214,10 @@ class IssuesController < ApplicationController
     end
   end
 
-  # The one municipality the list is filtered to, if any: it gets its own
-  # title, h1 and canonical URL.
-  def listed_municipality
-    locality_selection.single_municipality
+  # The one municipality or district the list is filtered to, if any: it gets
+  # its own title, h1 and canonical URL.
+  def listed_locality
+    locality_selection.single_locality
   end
 
   def locality_selection

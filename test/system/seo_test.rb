@@ -13,6 +13,15 @@ class SeoTest < ApplicationSystemTestCase
     assert_no_selector "meta[name=robots]", visible: :all
   end
 
+  test "issue title and description with quotes and ampersands are escaped once" do
+    issue = issues(:two)
+    issue.update_columns(title: %q(Lavička & "strom"), description: %q(Auto "BMW" & <b>Co</b> stojí na chodníku))
+    visit issue_path(issue)
+
+    assert_equal %Q(Lavička & "strom" – #{issue.municipality.name} | Odkaz pre starostu), page.title
+    assert_equal %q(Auto "BMW" & Co stojí na chodníku), find("meta[name=description]", visible: :all)[:content]
+  end
+
   test "home page has default description and is indexable" do
     visit root_path
 
@@ -24,23 +33,38 @@ class SeoTest < ApplicationSystemTestCase
 
   test "municipality issue list has its own title and canonical without other filters" do
     municipality = issues(:two).municipality
-    visit issues_path(lokalita: [ municipality.name ], page: 2, tab: "map")
+    visit issues_path(lokalita: [ municipality.name ], kategoria: "Cesty", tab: "map")
 
     assert_equal "Podnety v obci #{municipality.name} | Odkaz pre starostu", page.title
     assert_selector "h1", text: "Nahlásené dopyty – #{municipality.name}"
-    assert_selector "link[rel=canonical][href$='#{issues_path(lokalita: [ municipality.name ])}']", visible: :all
+    assert_equal issues_url(lokalita: [ municipality.name ]), canonical_url
   end
 
-  test "unfiltered issue list is canonical to itself" do
-    visit issues_path(page: 2)
+  test "first page of the issue list has no page in its canonical" do
+    visit issues_path(page: 1, sort: "newest")
 
     assert_equal "Nahlásené dopyty | Odkaz pre starostu", page.title
-    assert_selector "link[rel=canonical][href$='#{issues_path}']", visible: :all
+    assert_equal issues_url, canonical_url
+  end
+
+  test "each page of the issue list is canonical to itself" do
+    visit issues_path(page: 2)
+    assert_equal issues_url(page: 2), canonical_url
+
+    municipality = issues(:two).municipality
+    visit issues_path(lokalita: [ municipality.name ], page: 2, tab: "list")
+    assert_equal issues_url(lokalita: [ municipality.name ], page: 2), canonical_url
   end
 
   test "login page is not indexed" do
     visit "/login"
 
     assert_selector "meta[name=robots][content='noindex, follow']", visible: :all
+  end
+
+  private
+
+  def canonical_url
+    find("link[rel=canonical]", visible: :all)[:href]
   end
 end

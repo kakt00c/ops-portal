@@ -21,6 +21,13 @@ class SearchEngine::LocalitySelectionTest < ActiveSupport::TestCase
     assert_equal "Nitra", localities.label("Nitra")
   end
 
+  test "a single municipality is the only municipality selected" do
+    assert_equal "Nitra", SearchEngine::LocalitySelection.new([ "Nitra", " Nitra " ]).single_municipality&.name
+    assert_nil SearchEngine::LocalitySelection.new([ "Bratislava-Petržalka" ]).single_municipality
+    assert_nil SearchEngine::LocalitySelection.new([ "Nitra", "Bratislava" ]).single_municipality
+    assert_nil SearchEngine::LocalitySelection.new([]).single_municipality
+  end
+
   test "a municipality with a hyphen in its name stays a municipality" do
     localities = SearchEngine::LocalitySelection.new([ "Súľov-Hradná" ])
 

@@ -14,6 +14,8 @@ class IssuesController < ApplicationController
   before_action :check_show_permissions, only: :show
   before_action :check_edit_permissions, only: %i[ edit update ]
 
+  helper_method :listed_municipality
+
   def relevant
     path = if current_user.responsible_subject
       issues_path(zodpovedny: current_user.responsible_subject.subject_name)
@@ -210,6 +212,12 @@ class IssuesController < ApplicationController
       sp[:lokalita] = sanitized_localities(sp[:lokalita].presence || localities_from_legacy_params).presence
       sp
     end
+  end
+
+  # The one municipality the list is filtered to, if any: it gets its own
+  # title, h1 and canonical URL.
+  def listed_municipality
+    locality_selection.single_municipality
   end
 
   def locality_selection

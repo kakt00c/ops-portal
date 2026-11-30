@@ -41,14 +41,17 @@ module IssuesHelper
     [ issue.address_street.presence, issue.municipality_district&.name, issue.municipality&.name ].compact.join(", ")
   end
 
-  # The single active municipality the issue list is filtered to, if any.
-  # Used to give each municipality's list its own title and canonical URL.
-  # A district (e.g. "Bratislava-Petržalka") or several localities don't count.
-  def listed_municipality
-    return @listed_municipality if defined?(@listed_municipality)
+  # One indexable list per municipality (or the whole list): other filters,
+  # the sort and the map/stats tabs collapse into it. Each page of the list
+  # keeps its own canonical URL, as Google advises for pagination.
+  def issues_canonical_url(municipality:, page:)
+    issues_url(lokalita: ([ municipality.name ] if municipality), page: (page if page.to_i > 1))
+  end
 
-    values = Array(params[:lokalita]).select { it.is_a?(String) }.map(&:strip).compact_blank.uniq
-    @listed_municipality = (Municipality.active.find_by(name: values.first) if values.one?)
+  # Plain text for <meta name="description">. strip_tags returns escaped
+  # text, so it is unescaped here and escaped once when rendered.
+  def issue_meta_description(issue)
+    truncate(CGI.unescapeHTML(strip_tags(issue.description)).squish, length: 155)
   end
 
   # /dopyty with the current filters and params on top. :lokalita takes

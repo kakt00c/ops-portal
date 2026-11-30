@@ -5,7 +5,7 @@
 | Key | Schedule | Job | Note |
 |---|---|---|---|
 | `user_stats_daily_refresh` | `0 0 * * *` | `UserStats::CalculatePercentilesJob` | Only percentiles. Nothing schedules `RefreshCountsAllJob`; counts update on issue save |
-| `sitemap_daily_refresh` | `0 2 * * *` | `GenerateSitemapJob` | |
+| `sitemap_daily_refresh` | `0 2 * * *` | `GenerateSitemapJob` | `config/sitemap.rb`: home, `/aktuality`, CMS pages, searchable issues, the issue list of each new-portal municipality and of each of its districts with a searchable issue |
 | (only if `AUTO_SYNC_LEGACY_USERS=ON`) | hourly | `Import::SyncLegacyUsersJob` | The class doesn't exist, and the setting **replaces** the two crons above |
 
 There is no portal cron for reminders, auto-close or reconciliation with

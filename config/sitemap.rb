@@ -37,8 +37,7 @@ SitemapGenerator::Sitemap.create do
         priority: 0.6
   end
 
-  # Only districts with a searchable issue: an empty district list has nothing
-  # to rank for.
+  # Skip districts without searchable issues: their list would be empty.
   MunicipalityDistrict.joins(:municipality).merge(Municipality.on_new_portal)
                       .where(id: Issue.searchable.select(:municipality_district_id))
                       .includes(:municipality).find_each do |district|

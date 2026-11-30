@@ -7,9 +7,7 @@ module ApplicationHelper
     number_to_percentage(fraction * 100, precision: precision)
   end
 
-  # The URL search engines should index for this request: the query string is
-  # dropped, but each page of a paginated list keeps its own ?page=, as Google
-  # advises for pagination.
+  # Drops the query string but keeps ?page=, as Google advises for pagination.
   def default_canonical_url
     url = request.base_url + request.path
     page = params[:page].to_s.to_i

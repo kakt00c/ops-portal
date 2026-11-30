@@ -214,8 +214,6 @@ class IssuesController < ApplicationController
     end
   end
 
-  # The one municipality or district the list is filtered to, if any: it gets
-  # its own title, h1 and canonical URL.
   def listed_locality
     locality_selection.single_locality
   end

@@ -41,21 +41,17 @@ module IssuesHelper
     [ issue.address_street.presence, issue.municipality_district&.name, issue.municipality&.name ].compact.join(", ")
   end
 
-  # The lists we want indexed: the whole list and one per municipality or
-  # district. Several localities, or one that is not found, make combinations
-  # nobody searches for; they get noindex, follow.
+  # Index only the whole list and single-locality lists; nobody searches for other combinations.
   def issues_list_indexable?(selection)
     selection.values.none? || selection.single_locality.present?
   end
 
-  # The list's localities without the other filters, the sort and the
-  # map/stats tabs, which collapse into it. Each page of the list keeps its own
-  # canonical URL, as Google advises for pagination.
+  # Other filters, sort and tabs collapse into the list; only localities and page stay.
   def issues_canonical_url(selection, page:)
     issues_url(lokalita: selection.values.sort.presence, page: (page if page.to_i > 1))
   end
 
-  # "Bratislava", or a district with its municipality: "Petržalka – Bratislava".
+  # "Bratislava" or "Petržalka – Bratislava".
   def locality_name(locality)
     case locality
     when MunicipalityDistrict then "#{locality.name} – #{locality.municipality.name}"
@@ -77,8 +73,7 @@ module IssuesHelper
     "Nahlásené podnety #{where} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu."
   end
 
-  # Plain text for <meta name="description">. strip_tags returns escaped
-  # text, so it is unescaped here and escaped once when rendered.
+  # strip_tags returns escaped text; unescape it so it isn't escaped twice.
   def issue_meta_description(issue)
     truncate(CGI.unescapeHTML(strip_tags(issue.description)).squish, length: 155)
   end

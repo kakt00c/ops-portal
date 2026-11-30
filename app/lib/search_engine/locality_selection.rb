@@ -26,7 +26,6 @@ module SearchEngine
       "#{municipality_name}#{SEPARATOR}#{district_name}"
     end
 
-    # The selected values, stripped and without duplicates.
     attr_reader :values
 
     def initialize(values)
@@ -37,8 +36,7 @@ module SearchEngine
       @municipalities ||= Municipality.active.where(name: @values).to_a
     end
 
-    # The Municipality or MunicipalityDistrict when the selection is exactly one
-    # locality; nil for several localities, none or an unknown value.
+    # nil unless exactly one known locality is selected.
     def single_locality
       return unless @values.one?
 

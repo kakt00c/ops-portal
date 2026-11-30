@@ -4,7 +4,7 @@
 <% end %>
 <% content_for :og_type, "article" %>
 <% if @issue.photos.attached? && @issue.photos[0].representable? %>
-  <% content_for :og_image, rails_representation_url(@issue.photos[0].variant(:full)) %>
+  <% content_for :og_image, rails_representation_url(@issue.photos[0].variant(:og)) %>
 <% end %>
 
 <%= render partial: "issues/show_issue_type_#{@issue.issue_type}", locals: { issue: @issue, activity_objects: @activity_objects } %>

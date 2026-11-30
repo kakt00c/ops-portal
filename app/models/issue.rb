@@ -78,6 +78,8 @@ class Issue < ApplicationRecord
     photo.variant :normal, resize_to_fill: [ 800, 800 ]# , preprocessed: true
     photo.variant :small, resize_to_fill: [ 360, 360 ]# , preprocessed: true
     photo.variant :thumb, resize_to_fill: [ 160, 160 ]# , preprocessed: true
+    # Share preview: the overlay is a 1200x630 PNG with the logo in its corner.
+    photo.variant :og, resize_to_fill: [ 1200, 630 ], composite: Rails.root.join("app/assets/images/og-watermark.png").to_s
   end
 
   validates :triage_external_id, uniqueness: true, allow_nil: true

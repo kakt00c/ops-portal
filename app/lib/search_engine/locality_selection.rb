@@ -26,6 +26,9 @@ module SearchEngine
       "#{municipality_name}#{SEPARATOR}#{district_name}"
     end
 
+    # The selected values, stripped and without duplicates.
+    attr_reader :values
+
     def initialize(values)
       @values = Array(values).select { _1.is_a?(String) }.map(&:strip).reject(&:blank?).uniq
     end

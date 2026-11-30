@@ -14,7 +14,7 @@ class IssuesController < ApplicationController
   before_action :check_show_permissions, only: :show
   before_action :check_edit_permissions, only: %i[ edit update ]
 
-  helper_method :listed_locality
+  helper_method :listed_locality, :locality_selection
 
   def relevant
     path = if current_user.responsible_subject

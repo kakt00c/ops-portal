@@ -49,6 +49,20 @@ class SeoTest < ApplicationSystemTestCase
     assert_equal issues_url(lokalita: [ "Bratislava-Petržalka" ]), canonical_url
   end
 
+  test "issue list for several localities is not indexed and canonical to itself" do
+    visit issues_path(lokalita: [ "Trnava", "Nitra" ], kategoria: "Cesty", page: 2, tab: "list")
+
+    assert_equal "Nahlásené dopyty | Odkaz pre starostu", page.title
+    assert_selector "meta[name=robots][content='noindex, follow']", visible: :all
+    assert_equal issues_url(lokalita: [ "Nitra", "Trnava" ], page: 2), canonical_url
+  end
+
+  test "issue list for an unknown locality is not indexed" do
+    visit issues_path(lokalita: [ "Neexistujúca" ])
+
+    assert_selector "meta[name=robots][content='noindex, follow']", visible: :all
+  end
+
   test "first page of the issue list has no page in its canonical" do
     visit issues_path(page: 1, sort: "newest")
 

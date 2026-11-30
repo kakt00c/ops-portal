@@ -2,7 +2,10 @@
 <% if listed_locality %>
   <% content_for :description, issues_list_description(listed_locality) %>
 <% end %>
-<% content_for :canonical_url, issues_canonical_url(locality: listed_locality, page: (@search_results.hits.current_page if @tab == "list")) %>
+<% content_for :canonical_url, issues_canonical_url(locality_selection, page: (@search_results.hits.current_page if @tab == "list")) %>
+<% unless issues_list_indexable?(locality_selection) %>
+  <% content_for :robots, "noindex, follow" %>
+<% end %>
 
 <section class="podnety">
   <h1>Nahlásené dopyty<%= " – #{locality_name(listed_locality)}" if listed_locality %></h1>

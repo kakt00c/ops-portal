@@ -41,11 +41,18 @@ module IssuesHelper
     [ issue.address_street.presence, issue.municipality_district&.name, issue.municipality&.name ].compact.join(", ")
   end
 
-  # One indexable list per municipality or district (or the whole list): other
-  # filters, the sort and the map/stats tabs collapse into it. Each page of the
-  # list keeps its own canonical URL, as Google advises for pagination.
-  def issues_canonical_url(locality:, page:)
-    issues_url(lokalita: ([ SearchEngine::LocalitySelection.param(locality) ] if locality), page: (page if page.to_i > 1))
+  # The lists we want indexed: the whole list and one per municipality or
+  # district. Several localities, or one that is not found, make combinations
+  # nobody searches for; they get noindex, follow.
+  def issues_list_indexable?(selection)
+    selection.values.none? || selection.single_locality.present?
+  end
+
+  # The list's localities without the other filters, the sort and the
+  # map/stats tabs, which collapse into it. Each page of the list keeps its own
+  # canonical URL, as Google advises for pagination.
+  def issues_canonical_url(selection, page:)
+    issues_url(lokalita: selection.values.sort.presence, page: (page if page.to_i > 1))
   end
 
   # "Bratislava", or a district with its municipality: "Petržalka – Bratislava".

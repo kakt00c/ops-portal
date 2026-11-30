@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <% page_title = content_for?(:title) ? safe_join([ content_for(:title), " | Odkaz pre starostu" ]) : "Odkaz pre starostu – nahláste podnet svojej obci" %>
     <% page_description = content_for?(:description) ? content_for(:description) : "Je vo vašom okolí potrebné niečo vyriešiť? Odfoťte, odošlite a sledujte riešenie podnetu samosprávou." %>
-    <% canonical_url = content_for?(:canonical_url) ? content_for(:canonical_url) : request.base_url + request.path %>
+    <% canonical_url = content_for?(:canonical_url) ? content_for(:canonical_url) : default_canonical_url %>
     <title><%= page_title %></title>
     <meta name="description" content="<%= page_description %>">
     <link rel="canonical" href="<%= canonical_url %>">

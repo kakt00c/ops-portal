@@ -56,6 +56,14 @@ class SeoTest < ApplicationSystemTestCase
     assert_equal issues_url(lokalita: [ municipality.name ], page: 2), canonical_url
   end
 
+  test "other paginated pages keep their page in the canonical" do
+    visit "/aktuality?page=2&utm_source=x"
+    assert_match %r{://[^/]+/aktuality\?page=2\z}, canonical_url
+
+    visit "/aktuality?page=1"
+    assert_match %r{://[^/]+/aktuality\z}, canonical_url
+  end
+
   test "login page is not indexed" do
     visit "/login"
 

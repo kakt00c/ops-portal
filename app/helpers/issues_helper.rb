@@ -72,7 +72,7 @@ module IssuesHelper
   end
 
   def issues_list_description(locality)
-    where = locality.is_a?(MunicipalityDistrict) ? "z lokality #{locality_name(locality)}" : "obyvateľov obce #{locality.name}"
+    where = locality.is_a?(MunicipalityDistrict) ? "v lokalite #{locality_name(locality)}" : "v obci #{locality.name}"
 
     "Nahlásené podnety #{where} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu."
   end

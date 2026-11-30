@@ -2,7 +2,7 @@
   <% content_for :title, "Podnety v obci #{listed_municipality.name}" %>
   <% content_for :description, "Nahlásené podnety obyvateľov obce #{listed_municipality.name} – stav riešenia, mapa a štatistiky na portáli Odkaz pre starostu." %>
   <%# one indexable page per municipality: other filters, paging and tabs collapse into it %>
-  <% content_for :canonical_url, issues_url(obec: listed_municipality.name) %>
+  <% content_for :canonical_url, issues_url(lokalita: [ listed_municipality.name ]) %>
 <% else %>
   <% content_for :title, "Nahlásené dopyty" %>
 <% end %>
@@ -43,13 +43,18 @@
     <div class="podnety-con">
       <!-- Navigation -->
       <nav class="suggestions">
-        <button class="button button-filter" data-action="click->toggle#show">
+        <%= tag.button class: "button button-filter",
+                       data: { action: "click->toggle#show" },
+                       aria: { label: ("Filter, aktívne filtre: #{@search_results.applied_filters.count}" if @search_results.applied_filters.any?) } do %>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
             <path d="M15,1.25c-1.81,0-3.33,1.29-3.67,3H1v1.5h10.33c.35,1.71,1.86,3,3.67,3,2.07,0,3.75-1.68,3.75-3.75s-1.68-3.75-3.75-3.75ZM15,7.25c-1.24,0-2.25-1.01-2.25-2.25s1.01-2.25,2.25-2.25,2.25,1.01,2.25,2.25-1.01,2.25-2.25,2.25Z"/>
             <path d="M19,14.25h-10.33c-.35-1.71-1.86-3-3.67-3-2.07,0-3.75,1.68-3.75,3.75s1.68,3.75,3.75,3.75c1.81,0,3.33-1.29,3.67-3h10.33v-1.5ZM5,17.25c-1.24,0-2.25-1.01-2.25-2.25s1.01-2.25,2.25-2.25,2.25,1.01,2.25,2.25-1.01,2.25-2.25,2.25Z"/>
           </svg>
           <span>Filter</span>
-        </button>
+          <% if @search_results.applied_filters.any? %>
+            <span class="filter-count" aria-hidden="true"><%= @search_results.applied_filters.count %></span>
+          <% end %>
+        <% end %>
         <%= link_to search_issues_path(tab: :list), class: class_names('button button-transparent button-list button-suggestion', 'button-suggestion-active': @tab == 'list') do %>
           <span>Zoznam</span>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">

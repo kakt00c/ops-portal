@@ -24,11 +24,11 @@ class SeoTest < ApplicationSystemTestCase
 
   test "municipality issue list has its own title and canonical without other filters" do
     municipality = issues(:two).municipality
-    visit issues_path(obec: municipality.name, page: 2, tab: "map")
+    visit issues_path(lokalita: [ municipality.name ], page: 2, tab: "map")
 
     assert_equal "Podnety v obci #{municipality.name} | Odkaz pre starostu", page.title
     assert_selector "h1", text: "Nahlásené dopyty – #{municipality.name}"
-    assert_selector "link[rel=canonical][href$='#{issues_path(obec: municipality.name)}']", visible: :all
+    assert_selector "link[rel=canonical][href$='#{issues_path(lokalita: [ municipality.name ])}']", visible: :all
   end
 
   test "unfiltered issue list is canonical to itself" do

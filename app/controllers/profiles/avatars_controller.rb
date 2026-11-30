@@ -8,9 +8,16 @@ class Profiles::AvatarsController < ApplicationController
     end
   end
 
+  def destroy
+    current_user.avatar.purge_later
+    redirect_to edit_profile_path, notice: "Fotka bola odstránená."
+  end
+
   private
 
   def avatar_params
-    params.require(:user).permit(:avatar)
+    params.require(:user).permit(:avatar).tap do |permitted|
+      permitted[:avatar] = ImageUpload.normalize(permitted[:avatar]) if permitted[:avatar]
+    end
   end
 end

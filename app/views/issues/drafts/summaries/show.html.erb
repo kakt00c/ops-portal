@@ -5,57 +5,8 @@
 
   <div class="report-suggestion-description">Skontrolujte údaje podnetu pred odoslaním.</div>
 
-  <div class="report-summary-block-con">
+  <%= render "sections", draft: @draft, editable: true %>
 
-    <div class="report-summary-edit">
-      <div class="description">Fotky</div>
-      <div class="report-summary-edit-pictures">
-        <% if @draft.photos.attached? %>
-          <% @draft.photos.each do |photo| %>
-            <figure>
-              <picture>
-                <%= image_tag photo.variant(:square), alt: "Uploaded photo" %>
-              </picture>
-            </figure>
-          <% end %>
-        <% else %>
-          <div class="no-photos">Žiadne fotky</div>
-        <% end %>
-      </div>
-      <%= link_to "Upraviť", edit_issues_draft_path(@draft, next: :summary), class: "button button-transparent button-edit" %>
-    </div>
-
-    <div class="report-summary-edit">
-      <div class="description">Miesto podnetu</div>
-      <div class="title"><%= format_draft_address(@draft) %></div>
-      <%= link_to "Upraviť", issues_draft_geo_path(@draft, next: :summary), class: "button button-transparent button-edit" %>
-    </div>
-
-    <div class="report-summary-edit">
-      <div class="description">Kategória podnetu</div>
-      <div class="labels-con">
-        <% if @draft.category.present? %>
-          <div class="label"><%= @draft.category.name %></div>
-        <% end %>
-        <% if @draft.subcategory.present? %>
-          <div class="label"><%= @draft.subcategory.name %></div>
-        <% end %>
-        <% if @draft.subtype.present? %>
-          <div class="label"><%= @draft.subtype.name %></div>
-        <% end %>
-      </div>
-      <%= link_to "Upraviť", issues_draft_category_path(@draft, next: :summary), class: "button button-transparent button-edit" %>
-    </div>
-
-    <div class="report-summary-edit">
-      <div class="description">Popis podnetu</div>
-      <div class="title"><%= @draft.title %></div>
-      <div class="description"><%= simple_format(@draft.description) %></div>
-      <%= link_to "Upraviť", issues_draft_details_path(@draft, next: :summary), class: "button button-transparent button-edit" %>
-    </div>
-
-  </div>
-
-  <%= button_to "Odoslať podnet", issues_draft_checks_path(@draft), class: "button" %>
-
+  <%= button_to "Odoslať podnet", issues_draft_checks_path(@draft), class: "button button-with-submit-spinner",
+                data: { turbo_submits_with: "Kontrolujeme podnet…" } %>
 </section>
